@@ -157,7 +157,7 @@ namespace ExportImportExcel
                                     if (!fireRatingParam.IsReadOnly)
                                     {
                                         fireRatingParam.Set(fireRatingValue);
-                                        Console.WriteLine("write row: " + row.ToString() + " id: " + doorType.Id.IntegerValue.ToString() + " value: " + fireRatingParam.AsString());
+                                        Console.WriteLine("write row: " + row.ToString() + " id: " + doorType.Id.Value.ToString() + " value: " + fireRatingParam.AsString());
                                     }
                                 }
                             }
@@ -223,7 +223,7 @@ namespace ExportImportExcel
                                     if (!commentsParam.IsReadOnly)
                                     {
                                         commentsParam.Set(comments);
-                                        Console.WriteLine("write row: " + row.ToString() + " id: " + door.Id.IntegerValue.ToString() + " value: " + commentsParam.AsString());
+                                        Console.WriteLine("write row: " + row.ToString() + " id: " + door.Id.Value.ToString() + " value: " + commentsParam.AsString());
                                     }
                                 }
                             }
@@ -281,7 +281,7 @@ namespace ExportImportExcel
                 int row = 2;
                 foreach (Element e in elems)
                 {
-                    sheet.writeNum(row, 1, e.Id.IntegerValue);
+                    sheet.writeNum(row, 1, e.Id.Value);
                     sheet.writeStr(row, 2, e.UniqueId);
 
                     FamilySymbol symbol = e as FamilySymbol;
@@ -295,7 +295,7 @@ namespace ExportImportExcel
                         if (fireRatingParam != null)
                         {
                             sheet.writeStr(row, 5, fireRatingParam.AsString());
-                            Console.WriteLine("write row " + row.ToString() + ":" + e.Id.IntegerValue.ToString() + "," + e.UniqueId + "," + symbol.FamilyName + "," + symbol.Name + "," + fireRatingParam.AsString());
+                            Console.WriteLine("write row " + row.ToString() + ":" + e.Id.Value.ToString() + "," + e.UniqueId + "," + symbol.FamilyName + "," + symbol.Name + "," + fireRatingParam.AsString());
                         }
                     }
                     ++row;
@@ -317,7 +317,7 @@ namespace ExportImportExcel
                 int row = 2;
                 foreach (Element e in elems)
                 {
-                    sheet.writeNum(row, 1, e.Id.IntegerValue);
+                    sheet.writeNum(row, 1, e.Id.Value);
                     sheet.writeStr(row, 2, e.UniqueId);
                     sheet.writeStr(row, 3, e.Name);
 
@@ -327,7 +327,7 @@ namespace ExportImportExcel
                     if (null != commentsParam)
                     {
                         sheet.writeStr(row, 4, commentsParam.AsString());
-                        Console.WriteLine("write row " + row.ToString() + ":" + e.Id.IntegerValue.ToString() + "," + e.UniqueId + ","+e.Name + "," + commentsParam.AsString());
+                        Console.WriteLine("write row " + row.ToString() + ":" + e.Id.Value.ToString() + "," + e.UniqueId + ","+e.Name + "," + commentsParam.AsString());
                     }
                     ++row;
                 }

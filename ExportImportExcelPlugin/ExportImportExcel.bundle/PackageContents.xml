@@ -3,8 +3,8 @@
   <Components Description="Export and Import parameters">
     <RuntimeRequirements OS="Win64"
                          Platform="Revit"
-                         SeriesMin="R2022"
-                         SeriesMax="R2024" />
+                         SeriesMin="R2025"
+                         SeriesMax="R2026" />
     <ComponentEntry AppName="ExportImportExcelApp"
                     Version="1.0.0"
                     ModuleName="./Contents/ExportImportExcel.addin"

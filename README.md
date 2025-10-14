@@ -11,8 +11,8 @@
 
 
 ![Windows](https://img.shields.io/badge/Plugins-Windows-lightgrey.svg)
-![.NET](https://img.shields.io/badge/.NET%20Framework-4.8-blue.svg)
-[![Revit-2024](https://img.shields.io/badge/Revit-2024-lightgrey.svg)](http://autodesk.com/revit)
+![.NET](https://img.shields.io/badge/.NET-8.0-blue.svg)
+[![Revit-2026](https://img.shields.io/badge/Revit-2026-lightgrey.svg)](http://autodesk.com/revit)
 
 
 ![Advanced](https://img.shields.io/badge/Level-Advanced-red.svg)
