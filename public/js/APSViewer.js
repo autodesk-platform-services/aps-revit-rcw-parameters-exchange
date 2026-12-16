@@ -21,13 +21,15 @@ var viewer;
 function launchViewer(urn) {
   var options = {
     env: 'AutodeskProduction2',
-    api: 'streamingV2',
+    api: 'streamingV2', 
     getAccessToken: getAPSToken
   };
 
   var config3d = {
     extensions: ['CustomPropertyPanelExtension'],
   };
+
+  Autodesk.Viewing.FeatureFlags.set('DS_ENDPOINTS', true);
 
   Autodesk.Viewing.Initializer(options, function onInitialized() {
     viewer = new Autodesk.Viewing.GuiViewer3D(document.getElementById('apsViewer'), config3d);

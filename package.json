@@ -10,10 +10,11 @@
   "license": "MIT",
   "dependencies": {
     "cookie-session": "^2.0.0",
+    "dotenv": "^18.0.10",
     "express": "^4.17.2",
     "forge-apis": "^0.9.7",
-    "request": "^2.88.2",
     "multer": "^1.4.5-lts.1",
+    "request": "^2.88.2",
     "socket.io": "^4.7.2"
   }
 }
