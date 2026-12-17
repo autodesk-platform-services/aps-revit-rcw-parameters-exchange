@@ -1,4 +1,4 @@
-﻿/////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Copyright (c) Autodesk, Inc. All rights reserved
 // Written by Autodesk Partner Development
 //
@@ -77,6 +77,7 @@ socketio.on(SOCKET_TOPIC_WORKITEM, (data)=>{
   
   // enable the create button and refresh the hubs when completed/failed/cancelled
   if(status === 'completed' || status === 'failed' || status === 'cancelled'){
+    console.log('Workitem finished:', data);
     workingItem = null;
   }
   if(status === 'completed' && sourceNode != null){
@@ -134,6 +135,7 @@ async function startWorkitem() {
         Export : exporting,    
         IncludeFireRating : includeFireRating,
         IncludeComments   : includeComments,
+        Region:         "CAN",
         ProjectGuid:    cloudParams[0],
         ModelGuid:      cloudParams[1]
       };

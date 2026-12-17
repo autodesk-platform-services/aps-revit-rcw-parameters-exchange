@@ -82,7 +82,27 @@ namespace ExportImportExcel
 
             Console.WriteLine("Got the input json file sucessfully.");
 
-            var cloudModelPath = ModelPathUtils.ConvertCloudGUIDsToCloudPath(ModelPathUtils.CloudRegionUS, inputParams.ProjectGuid, inputParams.ModelGuid);
+            string region = string.IsNullOrEmpty(inputParams.Region) ? ModelPathUtils.CloudRegionUS : inputParams.Region;
+            Console.WriteLine($"Input params -> Region: {region}, ProjectGuid: {inputParams.ProjectGuid}, ModelGuid: {inputParams.ModelGuid}");
+            var candidateRegions = new[] { region, "CAN", ModelPathUtils.CloudRegionUS, ModelPathUtils.CloudRegionEMEA, "AUS", "GBR", "DEU", "IND", "JPN" }.Distinct();
+            ModelPath cloudModelPath = null;
+            System.Exception lastRegionEx = null;
+            foreach (var candidateRegion in candidateRegions)
+            {
+                try
+                {
+                    cloudModelPath = ModelPathUtils.ConvertCloudGUIDsToCloudPath(candidateRegion, inputParams.ProjectGuid, inputParams.ModelGuid);
+                    Console.WriteLine($"Resolved cloud model path using region: {candidateRegion}");
+                    break;
+                }
+                catch (System.Exception ex)
+                {
+                    lastRegionEx = ex;
+                    Console.WriteLine($"Region '{candidateRegion}' failed: {ex.Message}");
+                }
+            }
+            if (cloudModelPath == null)
+                throw lastRegionEx;
             rvtApp.FailuresProcessing += OnFailuresProcessing;
 
             Console.WriteLine("Revit starts openning Revit Cloud Model");
