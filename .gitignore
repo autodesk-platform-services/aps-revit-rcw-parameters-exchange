@@ -1280,3 +1280,7 @@ FodyWeavers.xsd
 *.tlog
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,visualstudio,node,macos,windows
+
+GHD_APS-RevitTemplateAutomation/GHD_APS-RevitTemplateAutomation.bundle
+ExportImportExcelPlugin/ExportImportExcel.bundle
+public/bundles/GHD_APS-RevitTemplateAutomation.zip

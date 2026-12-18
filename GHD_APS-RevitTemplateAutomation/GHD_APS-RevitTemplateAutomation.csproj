@@ -42,6 +42,27 @@
     <PackageReference Include="Autodesk.Forge.DesignAutomation" Version="6.0.2" />
   </ItemGroup>
 
+  <Target Name="CreateDesignAutomationBundleZip" AfterTargets="Build">
+    <PropertyGroup>
+      <BundleRoot>$(ProjectDir)GHD_APS-RevitTemplateAutomation.bundle\</BundleRoot>
+      <BundleContentsDir>$(BundleRoot)Contents\</BundleContentsDir>
+      <BundleStageDir>$(IntermediateOutputPath)da_bundle\</BundleStageDir>
+      <BundleZipFile>$(ProjectDir)..\public\bundles\GHD_APS-RevitTemplateAutomation.zip</BundleZipFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <BundleOutputFiles Include="$(TargetDir)**\*.*" Exclude="$(TargetDir)*.pdb;$(TargetDir)*.addin" />
+    </ItemGroup>
+    <MakeDir Directories="$(BundleContentsDir)" />
+    <Copy SourceFiles="@(BundleOutputFiles)" DestinationFiles="@(BundleOutputFiles->'$(BundleContentsDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <RemoveDir Directories="$(BundleStageDir)" />
+    <ItemGroup>
+      <BundleStageFiles Include="$(BundleRoot)**\*.*" Exclude="$(BundleRoot)**\*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BundleStageFiles)" DestinationFiles="@(BundleStageFiles->'$(BundleStageDir)GHD_APS-RevitTemplateAutomation.bundle\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <MakeDir Directories="$(ProjectDir)..\public\bundles\" />
+    <ZipDirectory SourceDirectory="$(BundleStageDir)" DestinationFile="$(BundleZipFile)" Overwrite="true" />
+  </Target>
+
   <Target Name="CopyOutputToRevitAddins" AfterTargets="Build">
     <ItemGroup>
       <OutputFiles Include="$(TargetDir)**\*.*" Exclude="$(TargetDir)*.addin" />

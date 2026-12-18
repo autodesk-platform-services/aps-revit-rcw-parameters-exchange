@@ -18,18 +18,18 @@
 
 const express = require('express');
 const fs = require('fs');
-const { designAutomation }= require('../config');
+const { designAutomation } = require('../config');
 
 const { OAuth } = require('./common/oauthImp');
 
-const{
+const {
     uploadAppBundleAsync,
-    apiClientCallAsync    
-} = require ('./common/daconfigureImp')
+    apiClientCallAsync
+} = require('./common/daconfigureImp')
 
 let router = express.Router();
 
-const APP_BUNDLE_FOLDER= './public/bundles/';
+const APP_BUNDLE_FOLDER = './public/bundles/';
 
 
 
@@ -39,22 +39,22 @@ const APP_BUNDLE_FOLDER= './public/bundles/';
 router.use(async (req, res, next) => {
     const oauth = new OAuth(req.session);
     req.oauth_client = oauth.get2LeggedClient();
-    req.oauth_token = await req.oauth_client.authenticate();     
-    next();   
+    req.oauth_token = await req.oauth_client.authenticate();
+    next();
 });
 
 
 ///////////////////////////////////////////////////////////////////////
 /// Query the list of the engines
 ///////////////////////////////////////////////////////////////////////
-router.get('/designautomation/engines', async(req, res, next) => {
+router.get('/designautomation/engines', async (req, res, next) => {
     try {
         let Allengines = [];
         let paginationToken = null;
 
         while (true) {
-            let url = paginationToken ? `${designAutomation.URL.GET_ENGINES_URL}?page=${paginationToken}`: designAutomation.URL.GET_ENGINES_URL;
-            let enginesResult = await apiClientCallAsync( 'GET', url, req.oauth_token.access_token);
+            let url = paginationToken ? `${designAutomation.URL.GET_ENGINES_URL}?page=${encodeURIComponent(paginationToken)}` : designAutomation.URL.GET_ENGINES_URL;
+            let enginesResult = await apiClientCallAsync('GET', url, req.oauth_token.access_token);
             let engines = enginesResult.body;
             Allengines = Allengines.concat(engines.data);
 
@@ -63,12 +63,13 @@ router.get('/designautomation/engines', async(req, res, next) => {
             paginationToken = engines.paginationToken;
         }
 
-        const engineList = Allengines.filter( (engine ) => {
+        const engineList = Allengines.filter((engine) => {
             return (engine.indexOf('Revit') >= 0)
         }).sort();
         res.status(200).end(JSON.stringify(engineList));
     } catch (err) {
-        res.status(500).end("error");
+        console.error('Design Automation route error:', err);
+        res.status(500).json({ error: err?.message || err?.statusMessage || 'Design Automation request failed', statusCode: err?.statusCode || null, details: err?.response?.body || err?.body || null });
     }
 })
 
@@ -76,12 +77,13 @@ router.get('/designautomation/engines', async(req, res, next) => {
 ///////////////////////////////////////////////////////////////////////
 /// Query the list of the activities
 ///////////////////////////////////////////////////////////////////////
-router.get('/designautomation/activities', async(req, res, next) => {
+router.get('/designautomation/activities', async (req, res, next) => {
     try {
-        const activitiesRes = await apiClientCallAsync( 'GET',  designAutomation.URL.ACTIVITIES_URL, req.oauth_token.access_token);
+        const activitiesRes = await apiClientCallAsync('GET', designAutomation.URL.ACTIVITIES_URL, req.oauth_token.access_token);
         res.status(200).end(JSON.stringify(activitiesRes.body.data));
     } catch (err) {
-        res.status(500).end("error");
+        console.error('Design Automation route error:', err);
+        res.status(500).json({ error: err?.message || err?.statusMessage || 'Design Automation request failed', statusCode: err?.statusCode || null, details: err?.response?.body || err?.body || null });
     }
 })
 
@@ -89,12 +91,12 @@ router.get('/designautomation/activities', async(req, res, next) => {
 ///////////////////////////////////////////////////////////////////////
 /// Query the list of the appbundle packages
 ///////////////////////////////////////////////////////////////////////
-router.get('/appbundles', async(req, res, next) => {
+router.get('/appbundles', async (req, res, next) => {
     try {
         const fileArray = fs.readdirSync(APP_BUNDLE_FOLDER);
-        const zipFile = fileArray.filter( fileName => {
+        const zipFile = fileArray.filter(fileName => {
             return (fileName.indexOf('.zip') >= 0)
-        })    
+        })
         res.status(200).end(JSON.stringify(zipFile));
     } catch (err) {
         res.status(500).end("Failed to find appbundle package");
@@ -104,12 +106,13 @@ router.get('/appbundles', async(req, res, next) => {
 ///////////////////////////////////////////////////////////////////////
 /// Create|Update Appbundle version
 ///////////////////////////////////////////////////////////////////////
-router.post('/designautomation/appbundles', async( req, res, next) => {
+router.post('/designautomation/appbundles', async (req, res, next) => {
     const fileName = req.body.fileName;
-    const engineName  = req.body.engine;
+    const engineName = req.body.engine;
 
     const zipFileName = fileName + '.zip';
-    const appBundleName = fileName + 'AppBundle';
+    const safeName = fileName.replace(/[^a-zA-Z0-9_]/g, '_');
+    const appBundleName = safeName + 'AppBundle';
 
     // check if ZIP with bundle is existing
     const localAppPath = APP_BUNDLE_FOLDER + zipFileName;
@@ -119,69 +122,69 @@ router.post('/designautomation/appbundles', async( req, res, next) => {
     }
 
     // get defined app bundles
-    let appBundles = null;    
+    let appBundles = null;
     try {
-        const appBundlesRes = await apiClientCallAsync( 'GET', designAutomation.URL.APPBUNDLES_URL, req.oauth_token.access_token);
-        if( appBundlesRes.body && appBundlesRes.body.data ){
+        const appBundlesRes = await apiClientCallAsync('GET', designAutomation.URL.APPBUNDLES_URL, req.oauth_token.access_token);
+        if (appBundlesRes.body && appBundlesRes.body.data) {
             appBundles = appBundlesRes.body.data;
         }
     } catch (err) {
         console.log("Failed to get the AppBundles");
-        res.status(400).end("Failed to get the AppBundles");
+        res.status(400).json({ message: "Failed to get the AppBundles", error: err });
         return;
     }
 
     const qualifiedAppBundleId = designAutomation.nickname + '.' + appBundleName + '+' + designAutomation.appbundle_activity_alias;
     var newAppVersion = null;
-    if( appBundles.includes( qualifiedAppBundleId ) ){
-        try{
+    if (appBundles.includes(qualifiedAppBundleId)) {
+        try {
             const appBundleSpec = {
-                "Engine" : engineName,
-                "Description" : "Export and Import Revit parameters with Excel AppBundle",
+                "Engine": engineName,
+                "Description": "Export and Import Revit parameters with Excel AppBundle",
             }
-            const createAppVersionUrl =  designAutomation.URL.CREATE_APPBUNDLE_VERSION_URL.format(appBundleName);
-            newAppVersion = await apiClientCallAsync( 'POST', createAppVersionUrl, req.oauth_token.access_token, appBundleSpec );
+            const createAppVersionUrl = designAutomation.URL.CREATE_APPBUNDLE_VERSION_URL.format(appBundleName);
+            newAppVersion = await apiClientCallAsync('POST', createAppVersionUrl, req.oauth_token.access_token, appBundleSpec);
             const aliasSpec = {
-                "Version" : newAppVersion.body.version
+                "Version": newAppVersion.body.version
             }
-            const modifyAppAliasUrl = designAutomation.URL.UPDATE_APPBUNDLE_ALIAS_URL.format(appBundleName,designAutomation.appbundle_activity_alias);
-            await apiClientCallAsync( 'PATCH', modifyAppAliasUrl, req.oauth_token.access_token, aliasSpec );
+            const modifyAppAliasUrl = designAutomation.URL.UPDATE_APPBUNDLE_ALIAS_URL.format(appBundleName, designAutomation.appbundle_activity_alias);
+            await apiClientCallAsync('PATCH', modifyAppAliasUrl, req.oauth_token.access_token, aliasSpec);
         }
-        catch( err ){
+        catch (err) {
             console.log(err);
-            res.status(400).end("Failed to Create AppBundle new version.");
+            res.status(400).json({ message: "Failed to Create AppBundle new version.", error: err });
             return;
         }
-    }else{
-        try{
+    } else {
+        try {
             const appBundleSpec = {
-                "Engine" : engineName,
-                "Id" : appBundleName,
-                "Description" : 'Export and Import Revit parameters with Excel AppBundle',
+                "Engine": engineName,
+                "Id": appBundleName,
+                "Description": 'Export and Import Revit parameters with Excel AppBundle',
             }
-            newAppVersion = await apiClientCallAsync( 'POST', designAutomation.URL.APPBUNDLES_URL, req.oauth_token.access_token, appBundleSpec );
+            newAppVersion = await apiClientCallAsync('POST', designAutomation.URL.APPBUNDLES_URL, req.oauth_token.access_token, appBundleSpec);
             const aliasSpec = {
-                "Id" : designAutomation.appbundle_activity_alias,
-                "Version" : 1
+                "Id": designAutomation.appbundle_activity_alias,
+                "Version": 1
             }
             const createAppBundleAliasUrl = designAutomation.URL.CREATE_APPBUNDLE_ALIAS_URL.format(appBundleName);
-            await apiClientCallAsync( 'POST', createAppBundleAliasUrl, req.oauth_token.access_token, aliasSpec );
+            await apiClientCallAsync('POST', createAppBundleAliasUrl, req.oauth_token.access_token, aliasSpec);
         }
-        catch( err ){
+        catch (err) {
             console.log(err);
-            res.status(400).end("Failed to create new version of AppBundle.");
+            res.status(400).json({ message: "Failed to create new version of AppBundle.", error: err });
             return;
         }
     }
     const contents = fs.readFileSync(localAppPath);
-    try{
+    try {
         await uploadAppBundleAsync(newAppVersion.body.uploadParameters, contents);
         const result = {
-            AppBundle : qualifiedAppBundleId,
-            Version   : newAppVersion.body.version
+            AppBundle: qualifiedAppBundleId,
+            Version: newAppVersion.body.version
         }
-        res.status(200).end(JSON.stringify(result));    
-    }catch(err){
+        res.status(200).end(JSON.stringify(result));
+    } catch (err) {
         console.log(err);
         res.status(500).end("Failed to upload the package to the url.");
     }
@@ -192,17 +195,18 @@ router.post('/designautomation/appbundles', async( req, res, next) => {
 ///////////////////////////////////////////////////////////////////////
 /// Create activity
 ///////////////////////////////////////////////////////////////////////
-router.post('/designautomation/activities', async( req, res, next) => {
+router.post('/designautomation/activities', async (req, res, next) => {
     const fileName = req.body.fileName;
-    const engineName  = req.body.engine;
+    const engineName = req.body.engine;
 
-    const appBundleName = fileName + 'AppBundle';
-    const activityName = fileName + 'Activity';
+    const safeName = fileName.replace(/[^a-zA-Z0-9_]/g, '_');
+    const appBundleName = safeName + 'AppBundle';
+    const activityName = safeName + 'Activity';
 
     let activities = null;
     try {
-        const activityRes = await apiClientCallAsync( 'GET',  designAutomation.URL.ACTIVITIES_URL, req.oauth_token.access_token);
-        if(activityRes.body && activityRes.body.data ){
+        const activityRes = await apiClientCallAsync('GET', designAutomation.URL.ACTIVITIES_URL, req.oauth_token.access_token);
+        if (activityRes.body && activityRes.body.data) {
             activities = activityRes.body.data;
         }
     } catch (err) {
@@ -211,14 +215,14 @@ router.post('/designautomation/activities', async( req, res, next) => {
         return;
     }
     const qualifiedAppBundleId = designAutomation.nickname + '.' + appBundleName + '+' + designAutomation.appbundle_activity_alias;
-    const qualifiedActivityId  = designAutomation.nickname + '.' + activityName + '+' + designAutomation.appbundle_activity_alias;
-    if( !activities.includes( qualifiedActivityId ) ){
+    const qualifiedActivityId = designAutomation.nickname + '.' + activityName + '+' + designAutomation.appbundle_activity_alias;
+    if (!activities.includes(qualifiedActivityId)) {
         const activitySpec = {
-            Id : activityName,
-            Appbundles : [ qualifiedAppBundleId ],
-            CommandLine : [ "$(engine.path)\\\\revitcoreconsole.exe /al \"$(appbundles[" + appBundleName + "].path)\"" ],
-            Engine : engineName,
-            Parameters :
+            Id: activityName,
+            Appbundles: [qualifiedAppBundleId],
+            CommandLine: ["$(engine.path)\\\\revitcoreconsole.exe /al \"$(appbundles[" + appBundleName + "].path)\""],
+            Engine: engineName,
+            Parameters:
             {
                 inputJson: {
                     verb: "get",
@@ -238,29 +242,29 @@ router.post('/designautomation/activities', async( req, res, next) => {
                 }
             }
         }
-        try{
-            newActivity = await apiClientCallAsync( 'POST',  designAutomation.URL.ACTIVITIES_URL, req.oauth_token.access_token, activitySpec );
+        try {
+            newActivity = await apiClientCallAsync('POST', designAutomation.URL.ACTIVITIES_URL, req.oauth_token.access_token, activitySpec);
             const aliasSpec = {
-                "Id" : designAutomation.appbundle_activity_alias,
-                "Version" : 1
+                "Id": designAutomation.appbundle_activity_alias,
+                "Version": 1
             }
             const createActivityAliasUrl = designAutomation.URL.CREATE_ACTIVITY_ALIAS.format(activityName);
-            await apiClientCallAsync( 'POST',  createActivityAliasUrl, req.oauth_token.access_token, aliasSpec );
-        }catch(err){
+            await apiClientCallAsync('POST', createActivityAliasUrl, req.oauth_token.access_token, aliasSpec);
+        } catch (err) {
             console.log(err);
             res.status(400).end("Failed to create activity");
-            return; 
+            return;
         }
         const activityRes = {
-            Activity : qualifiedActivityId,
-            Status : "Created"
+            Activity: qualifiedActivityId,
+            Status: "Created"
         }
         res.status(200).end(JSON.stringify(activityRes));
         return;
     }
     const activityRes = {
-        Activity : qualifiedActivityId,
-        Status : "Existing"
+        Activity: qualifiedActivityId,
+        Status: "Existing"
     }
     res.status(200).end(JSON.stringify(activityRes));
     return;
@@ -270,10 +274,10 @@ router.post('/designautomation/activities', async( req, res, next) => {
 ///////////////////////////////////////////////////////////////////////
 /// Delete appbundle from Desigan Automation server
 ///////////////////////////////////////////////////////////////////////
-router.delete('/designautomation/appbundles/:appbundle_name', async(req, res, next) =>{
+router.delete('/designautomation/appbundles/:appbundle_name', async (req, res, next) => {
     const appbundle_name = req.params.appbundle_name;
     try {
-        await apiClientCallAsync( 'DELETE',  designAutomation.URL.APPBUNDLE_URL.format(appbundle_name), req.oauth_token.access_token );
+        await apiClientCallAsync('DELETE', designAutomation.URL.APPBUNDLE_URL.format(appbundle_name), req.oauth_token.access_token);
         res.status(204).end("AppBundle is deleted");
     } catch (err) {
         res.status(500).end("Failed to delete AppBundle: " + appbundle_name);
@@ -285,13 +289,13 @@ router.delete('/designautomation/appbundles/:appbundle_name', async(req, res, ne
 ///////////////////////////////////////////////////////////////////////
 /// Delete activity from design automation server
 ///////////////////////////////////////////////////////////////////////
-router.delete('/designautomation/activities/:activity_name', async(req, res, next) =>{
+router.delete('/designautomation/activities/:activity_name', async (req, res, next) => {
     const activity_name = req.params.activity_name;
     try {
-        await apiClientCallAsync( 'DELETE',  designAutomation.URL.ACTIVITY_URL.format(activity_name), req.oauth_token.access_token );
+        await apiClientCallAsync('DELETE', designAutomation.URL.ACTIVITY_URL.format(activity_name), req.oauth_token.access_token);
         res.status(204).end("Activity is deleted");
     } catch (err) {
-        res.status(500).end("Failed to delete activity: " + activity_name );
+        res.status(500).end("Failed to delete activity: " + activity_name);
     }
 })
 

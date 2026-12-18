@@ -22,8 +22,9 @@ $(document).ready(function () {
     $('#clearAccount').click(async ()=>{
         const zipFileName = $('#localBundles').val();
         const fileName = zipFileName.split('.')[0];
-        const activityName = fileName + 'Activity';
-        const appBundleName = fileName + 'AppBundle';
+        const safeName = fileName.replace(/[^a-zA-Z0-9_]/g, '_');
+        const activityName = safeName + 'Activity';
+        const appBundleName = safeName + 'AppBundle';
 
         if (!confirm('Are you sure you want to delete the AppBundle & Activity for this zip Package?')) 
             return;
@@ -68,6 +69,10 @@ function list(control, endpoint) {
     jQuery.ajax({
         url: endpoint,
         dataType: 'json', // The data type will be received
+        error: function (xhr) {
+            console.error('Failed to load ' + control + ':', xhr.status, xhr.responseText);
+            $('#' + control).append($('<option>', { disabled: true, text: 'Error loading (' + xhr.status + ')' }));
+        },
         success: function (list) {
             if (list.length === 0)
                 $('#' + control).append($('<option>', { disabled: true, text: 'Nothing found' }));
@@ -132,7 +137,7 @@ async function createAppBundleActivity() {
     }
     catch(err){
         updateConfigStatus('creating_failed', "{0}AppBundle & {1}Activity".format(fileName, fileName)  )
-        console.log('Failed to create AppBundle and Activity.');
+        console.log('Failed to create AppBundle and Activity.', err?.status, err?.responseText || err);
         return;
     }
 }

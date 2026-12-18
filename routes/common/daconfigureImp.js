@@ -48,7 +48,8 @@ function uploadAppBundleAsync( field, data) {
                     console.log('error code: ' + response.statusCode + ' response message: ' + response.statusMessage);
                     reject({
                         statusCode: response.statusCode,
-                        statusMessage: response.statusMessage
+                        statusMessage: response.statusMessage,
+                        body: resp
                     });
                 } else {
                     resolve({
@@ -126,7 +127,8 @@ function apiClientCallAsync( requestMethod, url,  access_token, body=null ){
                     console.log('error code: ' + response.statusCode + ' response message: ' + response.statusMessage);
                     reject({
                         statusCode: response.statusCode,
-                        statusMessage: response.statusMessage
+                        statusMessage: response.statusMessage,
+                        body: resp
                     });
                 } else {
                     resolve({
