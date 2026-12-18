@@ -42,8 +42,6 @@ using libxl;
 
 namespace ExportImportExcel
 {
-
-
     [Autodesk.Revit.Attributes.Regeneration(Autodesk.Revit.Attributes.RegenerationOption.Manual)]
     [Autodesk.Revit.Attributes.Transaction(Autodesk.Revit.Attributes.TransactionMode.Manual)]
     public class HandleParamsExcel : IExternalDBApplication

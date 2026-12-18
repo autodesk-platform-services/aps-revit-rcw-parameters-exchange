@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>GHD_APS-RevitTemplateAutomation</Name>
+    <Assembly>..\GHD\GHD_APS-RevitTemplateAutomation\GHD_APS-RevitTemplateAutomation.dll</Assembly>
+    <AddInId>8D9B5A12-4F3C-4E7A-9C21-6A1E7B3D2F10</AddInId>
+    <FullClassName>GHD_APS_RevitTemplateAutomation.App</FullClassName>
+    <VendorId>GHD</VendorId>
+    <VendorDescription>GHD APS Revit Template Automation</VendorDescription>
+  </AddIn>
+</RevitAddIns>

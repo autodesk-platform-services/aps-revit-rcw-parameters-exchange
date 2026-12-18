@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>GHD_APS-RevitTemplateAutomation</AssemblyName>
+    <RootNamespace>GHD_APS_RevitTemplateAutomation</RootNamespace>
+    <RevitAddinOutputDir>C:\ProgramData\Autodesk\Revit\Addins\GHD\GHD_APS-RevitTemplateAutomation\</RevitAddinOutputDir>
+    <Revit2025AddinManifestDir>C:\ProgramData\Autodesk\Revit\Addins\2025\</Revit2025AddinManifestDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="libxl.net">
+      <HintPath>Libraries\libxl.net.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="RevitAPI">
+      <HintPath>C:\Program Files\Autodesk\Revit 2025\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>C:\Program Files\Autodesk\Revit 2025\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="GHD_APS-RevitTemplateAutomation.addin">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Model\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Autodesk.Forge.DesignAutomation" Version="6.0.2" />
+  </ItemGroup>
+
+  <Target Name="CopyOutputToRevitAddins" AfterTargets="Build">
+    <ItemGroup>
+      <OutputFiles Include="$(TargetDir)**\*.*" Exclude="$(TargetDir)*.addin" />
+    </ItemGroup>
+    <MakeDir Directories="$(RevitAddinOutputDir)" />
+    <Copy SourceFiles="@(OutputFiles)" DestinationFiles="@(OutputFiles->'$(RevitAddinOutputDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ProjectDir)GHD_APS-RevitTemplateAutomation.addin" DestinationFolder="$(Revit2025AddinManifestDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
